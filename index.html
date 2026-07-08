@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canvas Giorno 8 · Dal processo all'assistente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#141414; --card:#1E1E1E; --card2:#232323; --coral:#EE7660;
+    --white:#FFFFFF; --gray:#A6AAA9; --line:#2E2E2E; --violet:#830051;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--white); font-family:'Poppins',sans-serif; line-height:1.5;}
+  .wrap{max-width:980px; margin:0 auto; padding:40px 24px 80px;}
+
+  .kicker{color:var(--coral); font-weight:700; font-size:12px; letter-spacing:.08em; text-transform:uppercase;}
+  h1{font-size:34px; font-weight:700; margin:8px 0 4px;}
+  h1 .accent{color:var(--coral);}
+  .sub{color:var(--gray); font-size:15px; margin-bottom:28px;}
+
+  .meta{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:36px;}
+  .meta .field{flex:1; min-width:240px;}
+  label{display:block; color:var(--coral); font-weight:600; font-size:12px; letter-spacing:.05em; text-transform:uppercase; margin-bottom:6px;}
+  input[type=text], textarea, select{
+    width:100%; background:var(--card); border:1px solid var(--line); border-radius:8px;
+    color:var(--white); font-family:'Poppins',sans-serif; font-size:14px; padding:10px 12px; resize:vertical;
+  }
+  input[type=text]:focus, textarea:focus, select:focus{outline:none; border-color:var(--coral);}
+  textarea{min-height:74px;}
+  textarea.tall{min-height:130px;}
+
+  section{margin-bottom:56px;}
+  .block-tag{display:inline-block; background:var(--coral); color:var(--bg); font-weight:700; font-size:12px;
+    letter-spacing:.06em; padding:5px 12px; border-radius:999px; text-transform:uppercase; margin-bottom:12px;}
+  .block-tag.alt{background:var(--white);}
+  h2{font-size:24px; font-weight:700; margin-bottom:6px;}
+  .lead{color:var(--gray); font-size:14px; margin-bottom:20px; max-width:760px;}
+  .lead b{color:var(--white);}
+
+  .ai-tip{background:var(--card); border:1px solid var(--line); border-left:none; border-radius:10px;
+    padding:16px 18px; margin:18px 0 24px;}
+  .ai-tip .t{color:var(--coral); font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;}
+  .ai-tip p{font-size:13.5px; color:var(--white); margin-bottom:10px;}
+  .prompt{background:#101010; border:1px dashed var(--line); border-radius:8px; padding:12px 14px;
+    font-size:12.5px; color:var(--gray); font-style:italic; white-space:pre-wrap;}
+  .copybtn{margin-top:10px; background:transparent; border:1px solid var(--coral); color:var(--coral);
+    font-family:'Poppins',sans-serif; font-weight:600; font-size:12px; padding:7px 14px; border-radius:999px; cursor:pointer;}
+  .copybtn:hover{background:var(--coral); color:var(--bg);}
+
+  .grid{display:grid; gap:14px;}
+  .g2{grid-template-columns:1fr 1fr;}
+  .g3{grid-template-columns:1fr 1fr 1fr;}
+  @media(max-width:760px){.g2,.g3{grid-template-columns:1fr;}}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px;}
+  .card h3{font-size:15px; font-weight:700; margin-bottom:2px;}
+  .card h3 .letter{color:var(--coral); font-size:22px; margin-right:6px;}
+  .card .hint{color:var(--gray); font-size:12px; margin-bottom:10px;}
+  .card .order{display:inline-block; color:var(--bg); background:var(--gray); font-size:11px; font-weight:700;
+    border-radius:999px; padding:1px 8px; margin-left:6px; vertical-align:middle;}
+  .card .order.first{background:var(--coral);}
+
+  .steps textarea{min-height:38px;}
+  .steps .steprow{display:flex; align-items:flex-start; gap:10px; margin-bottom:8px;}
+  .steps .n{color:var(--coral); font-weight:700; width:20px; padding-top:9px; font-size:14px;}
+
+  .qcard .qn{color:var(--coral); font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.04em;}
+  .qcard .qs{color:var(--gray); font-size:12px; margin:2px 0 10px;}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{color:var(--coral); text-transform:uppercase; font-size:11.5px; letter-spacing:.05em; text-align:left;
+    padding:10px 8px; border-bottom:1px solid var(--line);}
+  td{border-bottom:1px solid var(--line); padding:8px 6px; vertical-align:top;}
+  td.dim{color:var(--white); font-weight:600; font-size:12.5px; width:170px; padding-top:16px;}
+  td.dim .d{color:var(--gray); font-weight:400; font-size:11px; display:block;}
+  td textarea{min-height:52px; font-size:12.5px; padding:8px 10px;}
+  .gate-note{color:var(--coral); font-size:12px; font-weight:600; margin-top:8px;}
+
+  .divider{height:1px; background:var(--line); margin:26px 0;}
+  .rulebox{background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:22px;}
+  .rulebox label{margin-bottom:4px;}
+  .rulebox .why{color:var(--gray); font-size:12px; margin-top:6px;}
+
+  .actions{position:sticky; bottom:0; background:linear-gradient(transparent, var(--bg) 30%);
+    padding:22px 0 8px; display:flex; gap:12px; flex-wrap:wrap;}
+  .btn{font-family:'Poppins',sans-serif; font-weight:700; font-size:14px; padding:12px 22px;
+    border-radius:999px; cursor:pointer; border:none;}
+  .btn.primary{background:var(--coral); color:var(--bg);}
+  .btn.ghost{background:transparent; border:1px solid var(--line); color:var(--gray);}
+  .btn.ghost:hover{border-color:var(--coral); color:var(--coral);}
+  .savestate{color:var(--gray); font-size:12px; align-self:center;}
+
+  footer{color:var(--gray); font-size:11.5px; margin-top:36px; border-top:1px solid var(--line); padding-top:16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">AstraZeneca SLT · Offsite 7–8 luglio · Giorno 8 · AI in pratica</div>
+  <h1>Dal processo <span class="accent">all'assistente.</span></h1>
+  <p class="sub">Un canvas, due blocchi di lavoro. Si compila insieme, al tavolo. Tutto si salva in automatico su questo dispositivo; alla fine, esportate il file e portatelo con voi.</p>
+
+  <div class="meta">
+    <div class="field">
+      <label for="tavolo">Tavolo · use case</label>
+      <select id="tavolo" data-k="tavolo">
+        <option value="">— scegliete il vostro —</option>
+        <option>T1 · I Lanci del Futuro</option>
+        <option>T2 · L'Accesso del Futuro</option>
+        <option>T3 · Il Segnale dal Rumore</option>
+        <option>T4 · Sintesi &amp; Dossier</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="membri">Chi c'è al tavolo</label>
+      <input type="text" id="membri" data-k="membri" placeholder="Nomi…">
+    </div>
+  </div>
+
+  <div class="rulebox">
+    <label for="grule">La vostra Golden Rule del tavolo</label>
+    <input type="text" id="grule" data-k="grule" placeholder="Sceglietene una tra quelle distillate stamattina — è la regola operativa di oggi.">
+    <div class="why">La applicate mentre lavorate. Alla peer review vi verrà chiesto se ha retto.</div>
+  </div>
+
+  <!-- ============ BLOCCO 1 ============ -->
+  <section id="blocco1">
+    <span class="block-tag">Blocco 1 · 11.30–12.30</span>
+    <h2>Il processo: SIPOC</h2>
+    <p class="lead">Nessuno vi porta i dati: <b>il processo lo conoscete solo voi.</b> Il SIPOC lo mette su carta in cinque colonne. Si legge S-I-P-O-C, ma si compila <b>P → O → C → I → S</b>: prima i passi, il resto emerge da lì.</p>
+
+    <div class="ai-tip">
+      <div class="t">⚡ Fatevi aiutare dal vostro LLM</div>
+      <p>Non compilate da soli: usate l'assistente AI del tavolo come <b>challenger</b>. Dategli il caso e i passi man mano che li scrivete, e chiedetegli di metterli in discussione: cosa manca, cosa è vago, chi state dimenticando. Prompt di partenza (copiate e adattate):</p>
+      <div class="prompt" id="prompt1">Sei il nostro challenger di processo. Stiamo mappando con un SIPOC questo processo: [descrivete il caso in 2–3 frasi]. I passi che abbiamo scritto finora: [incollate i passi]. Fai stress test, una domanda alla volta: quali passi mancano o sono vaghi (devono essere verbo + oggetto)? Quali input o fornitori stiamo dimenticando? Quali output produce davvero questo processo, e chi li riceve che non stiamo vedendo? Non riscrivere tu il SIPOC: fai domande finché il nostro non regge.</div>
+      <button class="copybtn" onclick="copyPrompt('prompt1', this)">Copia il prompt</button>
+    </div>
+
+    <div class="grid g2">
+      <div class="card steps">
+        <h3><span class="letter">P</span>Process <span class="order first">si compila 1°</span></h3>
+        <div class="hint">I 4–7 passi principali. Verbo + oggetto: «ricevi richiesta», «verifica idoneità»…</div>
+        <div class="steprow"><span class="n">1</span><textarea data-k="p1"></textarea></div>
+        <div class="steprow"><span class="n">2</span><textarea data-k="p2"></textarea></div>
+        <div class="steprow"><span class="n">3</span><textarea data-k="p3"></textarea></div>
+        <div class="steprow"><span class="n">4</span><textarea data-k="p4"></textarea></div>
+        <div class="steprow"><span class="n">5</span><textarea data-k="p5"></textarea></div>
+        <div class="steprow"><span class="n">6</span><textarea data-k="p6"></textarea></div>
+        <div class="steprow"><span class="n">7</span><textarea data-k="p7"></textarea></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <h3><span class="letter">O</span>Outputs <span class="order">2°</span></h3>
+          <div class="hint">Cosa esce dal processo.</div>
+          <textarea data-k="outputs"></textarea>
+        </div>
+        <div class="card">
+          <h3><span class="letter">C</span>Customers <span class="order">3°</span></h3>
+          <div class="hint">Chi riceve quegli output.</div>
+          <textarea data-k="customers"></textarea>
+        </div>
+        <div class="card">
+          <h3><span class="letter">I</span>Inputs <span class="order">4°</span></h3>
+          <div class="hint">Cosa serve in ingresso.</div>
+          <textarea data-k="inputs"></textarea>
+        </div>
+        <div class="card">
+          <h3><span class="letter">S</span>Suppliers <span class="order">5°</span></h3>
+          <div class="hint">Chi fornisce quegli input.</div>
+          <textarea data-k="suppliers"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="card">
+      <h3>Ponte al Blocco 2 · il task che diamo all'assistente</h3>
+      <div class="hint">Guardate i passi: qual è quello più ripetitivo e pesante che <b>non richiede il vostro giudizio</b>? Il giudizio resta umano — sempre. Quel passo è il candidato.</div>
+      <textarea data-k="task" placeholder="Il passo n.__ : …"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ BLOCCO 2 ============ -->
+  <section id="blocco2">
+    <span class="block-tag">Blocco 2 · 12.45–13.15 &nbsp;+&nbsp; 14.30–15.00</span>
+    <h2>Il design: le sei domande</h2>
+    <p class="lead">Prima del pranzo si risponde alle sei domande — è la <b>job description</b> dell'assistente. Al rientro si setta sul tool reale e si prova su una richiesta vera. <b>Regola fissa: leggere è sicuro, scrivere passa sempre da un sì umano.</b></p>
+
+    <div class="ai-tip">
+      <div class="t">⚡ Anche qui: LLM come sparring partner</div>
+      <p>Date all'assistente AI il task e le vostre sei risposte, e fatevi challengiare per avere il quadro più completo possibile: casi limite, ambiguità, gate mancanti. Prompt di partenza:</p>
+      <div class="prompt" id="prompt2">Stiamo progettando un assistente AI per questo task: [incollate il task]. Ecco le nostre risposte alle sei domande — trigger, filtro, letture, output, approvazione, scritture: [incollate le risposte]. Metti alla prova ogni risposta: quali casi limite rompono il filtro? L'output è davvero a schema fisso? Dove servirebbe un sì umano che non abbiamo previsto? Cosa fa se un dato manca o è ambiguo? Alla fine, proponi una versione migliorata delle istruzioni che daremo all'assistente — in italiano, pronta da incollare.</div>
+      <button class="copybtn" onclick="copyPrompt('prompt2', this)">Copia il prompt</button>
+    </div>
+
+    <div class="grid g3">
+      <div class="card qcard">
+        <div class="qn">1 · Cosa lo fa partire?</div>
+        <div class="qs">Il trigger, il punto d'ingresso.</div>
+        <textarea data-k="q1"></textarea>
+      </div>
+      <div class="card qcard">
+        <div class="qn">2 · Cosa filtra?</div>
+        <div class="qs">Di cosa si occupa, cosa ignora.</div>
+        <textarea data-k="q2"></textarea>
+      </div>
+      <div class="card qcard">
+        <div class="qn">3 · Da dove legge?</div>
+        <div class="qs">Le fonti a cui accede.</div>
+        <textarea data-k="q3"></textarea>
+      </div>
+      <div class="card qcard">
+        <div class="qn">4 · Cosa produce?</div>
+        <div class="qs">L'output, a schema fisso.</div>
+        <textarea data-k="q4"></textarea>
+      </div>
+      <div class="card qcard">
+        <div class="qn">5 · Chi approva?</div>
+        <div class="qs">Il sì umano prima di agire.</div>
+        <textarea data-k="q5"></textarea>
+      </div>
+      <div class="card qcard">
+        <div class="qn">6 · Dove scrive?</div>
+        <div class="qs">Dove agisce sul mondo.</div>
+        <textarea data-k="q6"></textarea>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="card">
+      <h3><span class="letter">#</span>Collaudo</h3>
+      <div class="hint">Cosa fa se un dato manca o è ambiguo? Come lo testiamo prima di accenderlo? Scrivete qui la richiesta vera con cui lo proverete al rientro dal pranzo.</div>
+      <textarea data-k="collaudo"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ CANVAS PONTE ============ -->
+  <section id="ponte">
+    <span class="block-tag alt">Refinement · 14.30–15.00</span>
+    <h2>Canvas Ponte: dall'assistente all'agente</h2>
+    <p class="lead">Oggi avete settato un <b>assistente</b>. L'<b>agente</b> è la destinazione. Questo canvas dice esattamente cosa c'è già e cosa manca per arrivarci — è la vostra traccia scritta dei prossimi step. Compilatelo anche «sporco»: si rifinisce a voce nel debrief.</p>
+
+    <table>
+      <thead>
+        <tr><th style="width:170px;">Dimensione</th><th>Cosa c'è oggi</th><th>Cosa manca per l'agente</th><th style="width:130px;">Chi lo procura</th><th style="width:110px;">Entro quando</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="dim">Dati &amp; fonti<span class="d">documenti, sistemi, storici</span></td>
+          <td><textarea data-k="d1a"></textarea></td><td><textarea data-k="d1b"></textarea></td>
+          <td><textarea data-k="d1c"></textarea></td><td><textarea data-k="d1d"></textarea></td>
+        </tr>
+        <tr>
+          <td class="dim">Accessi &amp; tool<span class="d">account, permessi, licenze</span></td>
+          <td><textarea data-k="d2a"></textarea></td><td><textarea data-k="d2b"></textarea></td>
+          <td><textarea data-k="d2c"></textarea></td><td><textarea data-k="d2d"></textarea></td>
+        </tr>
+        <tr>
+          <td class="dim">Regole &amp; istruzioni<span class="d">prompt, criteri di qualità</span></td>
+          <td><textarea data-k="d3a"></textarea></td><td><textarea data-k="d3b"></textarea></td>
+          <td><textarea data-k="d3c"></textarea></td><td><textarea data-k="d3d"></textarea></td>
+        </tr>
+        <tr>
+          <td class="dim">Gate umano<span class="d">chi approva, dove, quando</span></td>
+          <td><textarea data-k="d4a"></textarea></td><td><textarea data-k="d4b"></textarea></td>
+          <td><textarea data-k="d4c"></textarea></td><td><textarea data-k="d4d"></textarea></td>
+        </tr>
+        <tr>
+          <td class="dim">Policy &amp; compliance<span class="d">privacy, dati sensibili, regolatorio</span></td>
+          <td><textarea data-k="d5a"></textarea></td><td><textarea data-k="d5b"></textarea></td>
+          <td><textarea data-k="d5c"></textarea></td><td><textarea data-k="d5d"></textarea></td>
+        </tr>
+        <tr>
+          <td class="dim">Competenze nel team<span class="d">chi lo dirige, chi lo mantiene</span></td>
+          <td><textarea data-k="d6a"></textarea></td><td><textarea data-k="d6b"></textarea></td>
+          <td><textarea data-k="d6c"></textarea></td><td><textarea data-k="d6d"></textarea></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="gate-note">La riga «Gate umano» non può restare vuota: è la vostra regola di ieri, cablata nel canvas.</div>
+
+    <div class="divider"></div>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>L'agente, descritto per bene</h3>
+        <div class="hint">La descrizione dettagliata dell'agente che volete costruire: cosa fa end-to-end, per chi, con quale perimetro e quali limiti. Come la job description di un nuovo collega. Fatevela rifinire dall'LLM a partire da tutto ciò che avete scritto sopra.</div>
+        <textarea class="tall" data-k="agente_desc"></textarea>
+      </div>
+      <div class="card">
+        <h3>Documentazione tecnica per farlo girare</h3>
+        <div class="hint">Il pacchetto per chi lo metterà in piedi: istruzioni/system prompt finale, fonti da collegare, formato dell'output, trigger tecnico, tool e integrazioni necessarie, come si collauda. È ciò che rende il lavoro di oggi trasferibile domattina.</div>
+        <textarea class="tall" data-k="agente_doc"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" onclick="exportTxt()">Esporta il canvas (.txt)</button>
+    <button class="btn ghost" onclick="clearAll()">Svuota tutto</button>
+    <span class="savestate" id="savestate">Salvataggio automatico attivo</span>
+  </div>
+
+  <footer>TAG × AstraZeneca · Canvas Giorno 8 · i contenuti restano su questo dispositivo (salvataggio locale) fino all'export. Non inserite dati personali o informazioni riservate oltre il necessario.</footer>
+</div>
+
+<script>
+const KEY='g8canvas_v1';
+const fields=()=>document.querySelectorAll('[data-k]');
+
+function save(){
+  const data={};
+  fields().forEach(f=>data[f.dataset.k]=f.value);
+  try{localStorage.setItem(KEY,JSON.stringify(data));
+    const s=document.getElementById('savestate');
+    s.textContent='Salvato · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){}
+}
+function load(){
+  try{
+    const data=JSON.parse(localStorage.getItem(KEY)||'{}');
+    fields().forEach(f=>{if(data[f.dataset.k]!==undefined)f.value=data[f.dataset.k];});
+  }catch(e){}
+}
+let t;
+document.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(save,600);});
+load();
+
+function copyPrompt(id,btn){
+  const txt=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const old=btn.textContent; btn.textContent='Copiato ✓';
+    setTimeout(()=>btn.textContent=old,1800);
+  });
+}
+
+function val(k){const el=document.querySelector('[data-k="'+k+'"]');return el?el.value.trim():'';}
+function line(lbl,k){const v=val(k);return v?lbl+': '+v+'\n':'';}
+
+function exportTxt(){
+  let out='CANVAS GIORNO 8 · DAL PROCESSO ALL\'ASSISTENTE\n';
+  out+='AstraZeneca SLT × TAG · 8 luglio\n';
+  out+='='.repeat(60)+'\n\n';
+  out+=line('Tavolo','tavolo')+line('Al tavolo','membri')+line('Golden Rule del tavolo','grule')+'\n';
+
+  out+='BLOCCO 1 · SIPOC\n'+'-'.repeat(60)+'\n';
+  out+='PROCESS (i passi):\n';
+  for(let i=1;i<=7;i++){const v=val('p'+i); if(v) out+='  '+i+'. '+v+'\n';}
+  out+=line('OUTPUTS','outputs')+line('CUSTOMERS','customers')+line('INPUTS','inputs')+line('SUPPLIERS','suppliers');
+  out+=line('\nTASK CANDIDATO (ponte al blocco 2)','task')+'\n';
+
+  out+='BLOCCO 2 · LE SEI DOMANDE\n'+'-'.repeat(60)+'\n';
+  out+=line('1 · Cosa lo fa partire','q1')+line('2 · Cosa filtra','q2')+line('3 · Da dove legge','q3');
+  out+=line('4 · Cosa produce','q4')+line('5 · Chi approva','q5')+line('6 · Dove scrive','q6');
+  out+=line('COLLAUDO','collaudo')+'\n';
+
+  out+='CANVAS PONTE · DALL\'ASSISTENTE ALL\'AGENTE\n'+'-'.repeat(60)+'\n';
+  const dims=[['Dati & fonti','d1'],['Accessi & tool','d2'],['Regole & istruzioni','d3'],
+              ['Gate umano','d4'],['Policy & compliance','d5'],['Competenze nel team','d6']];
+  dims.forEach(([name,k])=>{
+    const a=val(k+'a'),b=val(k+'b'),c=val(k+'c'),d=val(k+'d');
+    if(a||b||c||d){
+      out+='\n['+name+']\n';
+      if(a)out+='  Cosa c\'è: '+a+'\n';
+      if(b)out+='  Cosa manca: '+b+'\n';
+      if(c)out+='  Chi lo procura: '+c+'\n';
+      if(d)out+='  Entro quando: '+d+'\n';
+    }
+  });
+  out+='\n'+line('DESCRIZIONE DETTAGLIATA DELL\'AGENTE','agente_desc');
+  out+='\n'+line('DOCUMENTAZIONE TECNICA PER FARLO GIRARE','agente_doc');
+
+  const tav=(val('tavolo')||'tavolo').replace(/[^a-zA-Z0-9]+/g,'_');
+  const blob=new Blob([out],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='canvas_giorno8_'+tav+'.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function clearAll(){
+  if(!confirm('Svuotare tutto il canvas? L\'operazione non si può annullare.'))return;
+  fields().forEach(f=>f.value='');
+  try{localStorage.removeItem(KEY);}catch(e){}
+  document.getElementById('savestate').textContent='Canvas svuotato';
+}
+</script>
+</body>
+</html>
